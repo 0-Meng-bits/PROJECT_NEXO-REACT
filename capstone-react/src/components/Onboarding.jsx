@@ -268,14 +268,6 @@ export default function Onboarding() {
                 {avatarPreview ? 'NEXT →' : 'SKIP FOR NOW →'}
               </button>
             </div>
-
-            {/* Tutorial video */}
-            <div style={{ marginTop: 24, borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(0,240,255,0.15)' }}>
-              <div style={{ padding: '8px 12px', background: 'rgba(0,240,255,0.06)', fontSize: 11, color: 'var(--cyber-cyan)', fontWeight: 700, letterSpacing: 1 }}>
-                <i className="fa-solid fa-circle-play" style={{ marginRight: 6 }}></i>WATCH: HOW NEXO WORKS
-              </div>
-              <VideoEmbed />
-            </div>
           </div>
         )}
 
@@ -427,7 +419,7 @@ export default function Onboarding() {
             {NEXO_YOUTUBE_EMBED_URL ? (
               <div style={{ marginBottom: 20, borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(0,240,255,0.15)' }}>
                 <div style={{ padding: '8px 12px', background: 'rgba(0,240,255,0.06)', fontSize: 11, color: 'var(--cyber-cyan)', fontWeight: 700, letterSpacing: 1 }}>
-                  <i className="fa-solid fa-circle-play" style={{ marginRight: 6 }} />WATCH: HOW NEXO WORKS
+                  <i className="fa-solid fa-circle-play" style={{ marginRight: 6 }} />WATCH: MEET NEXO CONNECT
                 </div>
                 <VideoEmbed />
               </div>
