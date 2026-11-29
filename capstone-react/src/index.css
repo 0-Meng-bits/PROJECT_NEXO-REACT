@@ -638,7 +638,7 @@ select option {
   }
   .nav-search-input {
     width: 100%;
-    padding: 8px 8px 8px 36px;
+    padding: 8px 28px 8px 34px;
     border-radius: 8px;
     color: white;
   }
@@ -681,7 +681,8 @@ select option {
 .search-result-item {
   display: flex;
   align-items: center;
-  padding: 10px 16px;
+  gap: 10px;
+  padding: 10px 14px;
   cursor: pointer;
   transition: background 0.15s;
   border-bottom: 1px solid rgba(255,255,255,0.03);
@@ -3186,7 +3187,8 @@ div:hover > .reaction-names-tooltip { opacity: 1; }
   .sidebar.mobile-open { transform: translateX(70px); }
 
   .content { width: 100%; overflow-x: hidden; }
-  .c-feed { margin: 10px; border-radius: 10px; overflow-x: hidden; }
+  .c-feed { margin: 10px; padding: 14px; gap: 14px; border-radius: 10px; overflow-x: hidden; }
+  .post, .stats-card { padding: 16px; }
   .composer { margin: 0 10px 10px; border-radius: 0 0 15px 15px; }
 
   /* Feed + composer connect seamlessly on mobile too */
@@ -3215,6 +3217,14 @@ div:hover > .reaction-names-tooltip { opacity: 1; }
   .hud-chip { display: none; }
   .nav-clock { display: none; }
   .nav-search-wrap { max-width: none; flex: 1; }
+  .nav-search-results {
+    position: fixed;
+    top: 62px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: 60vh;
+  }
 
   /* Auth */
   .auth-card-glow { margin: 12px; width: auto !important; }

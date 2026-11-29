@@ -3903,7 +3903,7 @@ export default function UserPortal() {
                 <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 8, marginBottom: 12 }}>
                   Discover circles and request to join.
                 </p>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <div className="discover-chips-bar" style={{ marginBottom: 0 }}>
                   {[
                     { key: 'all', label: 'All', icon: 'fa-solid fa-border-all' },
                     { key: 'academic', label: 'Academic', icon: 'fa-solid fa-graduation-cap' },
@@ -3914,8 +3914,8 @@ export default function UserPortal() {
                   ].map(cat => (
                     <button key={cat.key} onClick={() => setActiveCategory(cat.key)}
                       style={{
-                        display: 'flex', alignItems: 'center', gap: 6,
-                        padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                        display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0,
+                        padding: '6px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer',
                         background: activeCategory === cat.key ? (cat.key === 'forming' ? 'rgba(247,169,79,0.15)' : 'rgba(0,240,255,0.15)') : 'rgba(255,255,255,0.05)',
                         border: `1px solid ${activeCategory === cat.key ? (cat.key === 'forming' ? 'var(--orange)' : 'var(--cyber-cyan)') : 'rgba(255,255,255,0.1)'}`,
                         color: activeCategory === cat.key ? (cat.key === 'forming' ? 'var(--orange)' : 'var(--cyber-cyan)') : 'var(--text-muted)',
