@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
 
 /* â”€â”€ DEFAULT / CYBER DARK THEME â”€â”€ */
 :root,
@@ -5836,7 +5836,8 @@ div:hover > .reaction-names-tooltip { opacity: 1; }
 
 @media (max-width: 640px) {
   .sidebar-title {
-    display: none;
+    font-size: 1rem;
+    letter-spacing: 2.5px;
   }
 
   .sidebar-logo-icon {
@@ -5844,10 +5845,10 @@ div:hover > .reaction-names-tooltip { opacity: 1; }
   }
 
   .sidebar-brand-area {
-    padding: 12px 14px;
+    padding: 16px 20px 14px;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
   }
 }
 
