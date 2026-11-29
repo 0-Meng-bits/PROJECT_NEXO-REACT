@@ -5835,3 +5835,104 @@ div:hover > .reaction-names-tooltip { opacity: 1; }
 /* Post type badge — icon only on all screen sizes (#11) */
 .post-type-label { display: none; }
 .post-type-badge { padding: 3px 6px !important; }
+
+/* Modal close button (Campus Events & shared modals) */
+.modal-close-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  padding: 0;
+}
+.modal-close-btn:hover {
+  background: rgba(0, 240, 255, 0.15);
+  border-color: var(--cyber-cyan);
+  color: var(--cyber-cyan);
+}
+
+/* Discover People interest chips */
+.discover-chips-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+@media (max-width: 640px) {
+  .discover-chips-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .discover-chips-bar::-webkit-scrollbar {
+    height: 4px;
+  }
+  .discover-chips-bar::-webkit-scrollbar-thumb {
+    background: rgba(0, 240, 255, 0.25);
+    border-radius: 4px;
+  }
+  .discover-chips-bar button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+/* CircleInfoCard responsive layout */
+.circle-info-body {
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: calc(85vh - 160px);
+  height: 380px;
+  box-sizing: border-box;
+}
+.circle-info-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.circle-info-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .circle-info-body {
+    padding: 12px 12px 16px;
+    height: auto;
+    max-height: calc(85vh - 140px);
+  }
+  .circle-info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .circle-info-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .circle-info-stat-card {
+    flex-direction: column !important;
+    text-align: center;
+    padding: 8px 6px !important;
+    gap: 4px !important;
+  }
+  .circle-info-stat-label {
+    white-space: normal !important;
+    font-size: 9px !important;
+    line-height: 1.2;
+  }
+}

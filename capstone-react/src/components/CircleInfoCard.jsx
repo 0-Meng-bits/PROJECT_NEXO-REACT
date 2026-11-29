@@ -166,34 +166,34 @@ export default function CircleInfoCard({ circle, memberCount, myMemberships, myA
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 660, padding: 0, overflow: 'hidden', borderRadius: 16 }}>
+      <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 660, width: '95%', padding: 0, overflow: 'hidden', borderRadius: 16, boxSizing: 'border-box' }}>
 
         {/* Cover banner */}
-        <div style={{ height: 160, position: 'relative', background: circle.cover_url ? `url(${circle.cover_url}) center/cover no-repeat` : `linear-gradient(135deg, ${catColor}30, rgba(0,0,0,0.6))`, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-          <button onClick={onClose} style={{ position: 'absolute', top: 10, right: 12, background: 'rgba(0,0,0,0.55)', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 15, borderRadius: '50%', width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ minHeight: 150, position: 'relative', background: circle.cover_url ? `url(${circle.cover_url}) center/cover no-repeat` : `linear-gradient(135deg, ${catColor}30, rgba(0,0,0,0.6))`, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+          <button onClick={onClose} style={{ position: 'absolute', top: 10, right: 12, zIndex: 2, background: 'rgba(0,0,0,0.55)', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 15, borderRadius: '50%', width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <i className="fa-solid fa-xmark"></i>
           </button>
           {/* Logo + name + leader overlapping bottom of cover */}
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '0 16px 12px', background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%)', display: 'flex', alignItems: 'flex-end', gap: 14 }}>
+          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '16px 14px 12px', background: 'linear-gradient(to top, rgba(0,0,0,0.88) 0%, transparent 100%)', display: 'flex', alignItems: 'flex-end', gap: 10 }}>
             {/* Logo */}
-            <div style={{ width: 66, height: 66, borderRadius: 14, border: '3px solid var(--bg-primary)', overflow: 'hidden', background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              {circle.logo_url ? <img src={circle.logo_url} alt={circle.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <i className={circle.icon || 'fa-solid fa-circle-nodes'} style={{ fontSize: 26, color: 'var(--cyber-cyan)' }} />}
+            <div style={{ width: 56, height: 56, borderRadius: 12, border: '2px solid var(--bg-primary)', overflow: 'hidden', background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              {circle.logo_url ? <img src={circle.logo_url} alt={circle.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <i className={circle.icon || 'fa-solid fa-circle-nodes'} style={{ fontSize: 22, color: 'var(--cyber-cyan)' }} />}
             </div>
             {/* Name + Leader stacked */}
-            <div style={{ paddingBottom: 4 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                <span style={{ fontSize: 18, fontWeight: 800, color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,0.8)' }}>{circle.name}</span>
-                {circle.is_official && <span style={{ fontSize: 10, color: 'var(--green)', border: '1px solid var(--green)', padding: '2px 8px', borderRadius: 20, fontWeight: 700, background: 'rgba(0,0,0,0.5)' }}><i className="fa-solid fa-circle-check" style={{ marginRight: 4 }}></i>Verified</span>}
+            <div style={{ paddingBottom: 2, minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 5 }}>
+                <span style={{ fontSize: 'clamp(14px, 4vw, 18px)', fontWeight: 800, color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,0.8)', lineHeight: 1.2, wordBreak: 'break-word' }}>{circle.name}</span>
+                {circle.is_official && <span style={{ fontSize: 10, color: 'var(--green)', border: '1px solid var(--green)', padding: '2px 7px', borderRadius: 20, fontWeight: 700, background: 'rgba(0,0,0,0.55)', whiteSpace: 'nowrap', flexShrink: 0 }}><i className="fa-solid fa-circle-check" style={{ marginRight: 4 }}></i>Verified</span>}
               </div>
               {leaderProfile && (
                 <button onClick={() => { onClose(); onViewLeaderProfile && onViewLeaderProfile(leaderProfile.ctu_id); }}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(0,0,0,0.45)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 20, padding: '3px 10px 3px 5px', cursor: 'pointer' }}>
-                  <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.6)' }}>Leader</span>
-                  <div style={{ width: 20, height: 20, borderRadius: '50%', overflow: 'hidden', background: 'rgba(0,240,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: 'var(--cyber-cyan)', flexShrink: 0 }}>
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', background: 'rgba(0,0,0,0.45)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 20, padding: '3px 10px 3px 5px', cursor: 'pointer' }}>
+                  <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.6)', flexShrink: 0 }}>Leader</span>
+                  <div style={{ width: 18, height: 18, borderRadius: '50%', overflow: 'hidden', background: 'rgba(0,240,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: 'var(--cyber-cyan)', flexShrink: 0 }}>
                     {leaderProfile.avatar_url ? <img src={leaderProfile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initials}
                   </div>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: '#fff' }}>{leaderProfile.full_name}</span>
-                  <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: 8, color: 'rgba(255,255,255,0.5)' }}></i>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{leaderProfile.full_name}</span>
+                  <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: 8, color: 'rgba(255,255,255,0.5)', flexShrink: 0 }}></i>
                 </button>
               )}
             </div>
@@ -201,13 +201,13 @@ export default function CircleInfoCard({ circle, memberCount, myMemberships, myA
         </div>
 
         {/* Body */}
-        <div style={{ padding: '16px 20px 20px', overflowY: 'auto', maxHeight: 'calc(85vh - 160px)', height: 380 }}>
+        <div className="circle-info-body">
 
           {/* Two-column layout — left wider, right narrower. On mobile: single column */}
-          <div style={{ display: 'grid', gridTemplateColumns: window.innerWidth < 480 ? '1fr' : '1fr 160px', gap: 10, marginBottom: 10 }}>
+          <div className="circle-info-grid">
 
             {/* Left column — two separate cards stacked */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
               {/* Top card — badges + interests */}
               <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {/* Badges */}
@@ -257,17 +257,17 @@ export default function CircleInfoCard({ circle, memberCount, myMemberships, myA
             </div>
 
             {/* Right column — 3 stat cards, stretch to fill total left height */}
-            <div style={{ display: 'flex', flexDirection: window.innerWidth < 480 ? 'row' : 'column', gap: 8 }}>
+            <div className="circle-info-stats">
               {[
                 { label: 'Members', value: memberCount, icon: 'fa-solid fa-users', color: 'var(--cyber-cyan)' },
                 { label: 'Posts/mo', value: stats.postsThisMonth, icon: 'fa-solid fa-bullhorn', color: 'var(--cyber-yellow)' },
                 { label: 'Days active', value: stats.daysSinceCreated, icon: 'fa-solid fa-calendar', color: 'var(--green)' },
               ].map((s, i) => (
-                <div key={i} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10, flex: 1 }}>
+                <div key={i} className="circle-info-stat-card" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
                   <i className={s.icon} style={{ fontSize: 14, color: s.color, flexShrink: 0 }}></i>
-                  <div>
+                  <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1 }}>{s.value}</div>
-                    <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2, whiteSpace: 'nowrap' }}>{s.label}</div>
+                    <div className="circle-info-stat-label" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2, whiteSpace: 'nowrap' }}>{s.label}</div>
                   </div>
                 </div>
               ))}
@@ -276,7 +276,7 @@ export default function CircleInfoCard({ circle, memberCount, myMemberships, myA
 
           {/* Review section */}
           <div style={{ marginBottom: 14 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, fontWeight: 700 }}>REVIEWS</div>
                 {avgRating > 0 && (
@@ -293,7 +293,7 @@ export default function CircleInfoCard({ circle, memberCount, myMemberships, myA
               </div>
               {isActive && (
                 <button onClick={() => setShowReviewForm(v => !v)}
-                  style={{ fontSize: 11, color: 'var(--cyber-cyan)', background: 'rgba(0,240,255,0.08)', border: '1px solid rgba(0,240,255,0.25)', borderRadius: 20, padding: '3px 12px', cursor: 'pointer', fontFamily: 'inherit' }}>
+                  style={{ fontSize: 11, color: 'var(--cyber-cyan)', background: 'rgba(0,240,255,0.08)', border: '1px solid rgba(0,240,255,0.25)', borderRadius: 20, padding: '4px 12px', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
                   {myReview ? 'Edit Review' : '+ Review'}
                 </button>
               )}

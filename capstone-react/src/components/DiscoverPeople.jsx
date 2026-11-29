@@ -50,6 +50,8 @@ function UserCard({ user, onConnect, onCancelRequest, onAcceptRequest, onViewPro
       display: 'flex',
       flexDirection: 'column',
       gap: 10,
+      height: '100%',
+      boxSizing: 'border-box',
       transition: 'border-color 0.2s',
     }}
       onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(0,240,255,0.3)'}
@@ -115,12 +117,13 @@ function UserCard({ user, onConnect, onCancelRequest, onAcceptRequest, onViewPro
       )}
 
       {/* Connect / Cancel / Accept+Decline buttons */}
+      <div style={{ marginTop: 'auto', paddingTop: 4 }}>
       {canConnect && (
         <button
           onClick={() => onConnect(user.id)}
           disabled={connecting === user.id}
           style={{
-            marginTop: 4, padding: '7px 0', width: '100%',
+            padding: '7px 0', width: '100%',
             background: 'rgba(0,240,255,0.08)', border: '1px solid var(--cyber-cyan)',
             borderRadius: 8, color: 'var(--cyber-cyan)', cursor: 'pointer',
             fontSize: 12, fontWeight: 700, fontFamily: 'inherit',
@@ -141,7 +144,7 @@ function UserCard({ user, onConnect, onCancelRequest, onAcceptRequest, onViewPro
           onClick={() => onCancelRequest(user.id, user.connection_id)}
           disabled={connecting === user.id}
           style={{
-            marginTop: 4, padding: '7px 0', width: '100%',
+            padding: '7px 0', width: '100%',
             background: 'rgba(247,95,95,0.08)', border: '1px solid var(--red)',
             borderRadius: 8, color: 'var(--red)', cursor: 'pointer',
             fontSize: 12, fontWeight: 700, fontFamily: 'inherit',
@@ -154,7 +157,7 @@ function UserCard({ user, onConnect, onCancelRequest, onAcceptRequest, onViewPro
       )}
       {/* Viewer received the request — show Accept + Decline */}
       {isPending && user.is_sender === false && (
-        <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+        <div style={{ display: 'flex', gap: 6 }}>
           <button
             onClick={() => onAcceptRequest(user.id, user.connection_id)}
             disabled={connecting === user.id}
@@ -181,6 +184,7 @@ function UserCard({ user, onConnect, onCancelRequest, onAcceptRequest, onViewPro
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 }
@@ -454,7 +458,7 @@ export default function DiscoverPeople({ user, onShowToast, onViewProfile, onNav
       </div>
 
       {/* Interest filter chips — always shown from the predefined interest list */}
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
+      <div className="discover-chips-bar">
           <button
             onClick={() => setActiveFilter(null)}
             style={{
