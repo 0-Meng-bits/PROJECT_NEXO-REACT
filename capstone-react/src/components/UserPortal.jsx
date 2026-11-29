@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -4677,6 +4677,13 @@ export default function UserPortal() {
                       const lastMsgReaders = (messageReads[lastMsgId] || []).filter(
                         r => r.reader_id !== user?.id && r.reader_id !== lastMsgSenderId
                       );
+                      // Build rank label map from circleChatMembers
+                      const rankLabelMap = { 3: 'LEADER', 2: 'CO-LEADER', 1: 'MOD' };
+                      const senderRankMap = {};
+                      circleChatMembers.forEach(member => {
+                        const sid = member.student_id || member.ctu_id;
+                        if (sid && member.rank_level > 0) senderRankMap[sid] = rankLabelMap[member.rank_level];
+                      });
                       return circleChatMessages.map((m, idx) => {
                         const isSysMsg = m.content?.startsWith('NEXOSYS:');
                         const isOwnerMsg = m.sender_id === user?.student_id;
@@ -4776,6 +4783,7 @@ export default function UserPortal() {
                                 isLastInGroup={isLastInGroup}
                                 userCustomizations={userCustomizations}
                                 onReply={(msg) => setReplyTo(msg)}
+                                senderRole={!isOwnerMsg ? (senderRankMap[m.sender_id] || null) : null}
                               />
                             )}
                           </React.Fragment>

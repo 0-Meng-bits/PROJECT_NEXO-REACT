@@ -5,7 +5,7 @@ import { MediaMessage } from './MediaMessageHelpers';
 import CustomizedUsername from './CustomizedUsername';
 
 // -- MESSAGE ITEM --------------------------------------------------------------
-export default function MessageItem({ m, tagColor, isOwnerMsg, canDelete, onDelete, onEdit, onReport, currentStudentId, avatarUrl, onViewProfile, online, readers, isLastOwn, isGrouped, isLastInGroup, userCustomizations, onReply }) {
+export default function MessageItem({ m, tagColor, isOwnerMsg, canDelete, onDelete, onEdit, onReport, currentStudentId, avatarUrl, onViewProfile, online, readers, isLastOwn, isGrouped, isLastInGroup, userCustomizations, onReply, senderRole }) {
   const [editing, setEditing] = useState(false);
   const [editVal, setEditVal] = useState(m.content);
   const [hovered, setHovered] = useState(false);
@@ -128,7 +128,12 @@ export default function MessageItem({ m, tagColor, isOwnerMsg, canDelete, onDele
                 customizations={userCustomizations[m.sender_id]}
               />
             </span>
-            {m.role && m.role !== 'MEMBER' && <span className="chat-role">{m.role}</span>}
+            {(() => {
+              const role = senderRole || (m.role && m.role !== 'MEMBER' ? m.role : null);
+              if (!role) return null;
+              const roleColor = role === 'LEADER' ? 'var(--cyber-yellow)' : role === 'CO-LEADER' ? 'var(--cyber-cyan)' : 'rgba(255,255,255,0.4)';
+              return <span className="chat-role" style={{ color: roleColor, borderColor: roleColor }}>{role}</span>;
+            })()}
           </div>
         )}
         {editing ? (
