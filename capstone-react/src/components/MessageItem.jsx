@@ -76,8 +76,18 @@ export default function MessageItem({ m, tagColor, isOwnerMsg, canDelete, onDele
   const time = new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const showActions = (isOwnerMsg || canDelete || onReport) && hovered && !editing;
 
+  const scrollToRepliedMessage = (targetId) => {
+    const el = document.getElementById(`msg-${targetId}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('chat-row-highlight');
+    void el.offsetWidth;
+    el.classList.add('chat-row-highlight');
+    setTimeout(() => el.classList.remove('chat-row-highlight'), 1800);
+  };
+
   return (
-    <div className={`chat-row ${isOwnerMsg ? 'own' : 'other'} ${isGrouped ? 'grouped' : ''}`}>
+    <div id={`msg-${m.id}`} className={`chat-row ${isOwnerMsg ? 'own' : 'other'} ${isGrouped ? 'grouped' : ''}`}>
       {!isOwnerMsg && (
         <div style={{ position: 'relative', flexShrink: 0 }}>
           {!isGrouped ? (
@@ -176,9 +186,24 @@ export default function MessageItem({ m, tagColor, isOwnerMsg, canDelete, onDele
                 <i className="fa-solid fa-triangle-exclamation"></i> Flagged content
               </div>
             )}
-            {/* Reply quote block */}
+            {/* Reply quote block — tap to jump to original message */}
             {m.reply_to_id && (
-              <div style={{ background: 'rgba(0,0,0,0.25)', borderLeft: '3px solid rgba(0,240,255,0.5)', borderRadius: '6px 6px 0 0', padding: '5px 8px', marginBottom: 6, fontSize: 11 }}>
+              <div
+                onClick={(e) => { e.stopPropagation(); scrollToRepliedMessage(m.reply_to_id); }}
+                title="Jump to original message"
+                style={{
+                  background: 'rgba(0,0,0,0.25)',
+                  borderLeft: '3px solid rgba(0,240,255,0.5)',
+                  borderRadius: '6px 6px 0 0',
+                  padding: '5px 8px',
+                  marginBottom: 6,
+                  fontSize: 11,
+                  cursor: 'pointer',
+                  transition: 'background 0.15s',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(0,240,255,0.14)'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'rgba(0,0,0,0.25)'; }}
+              >
                 <div style={{ color: 'var(--cyber-cyan)', fontWeight: 700, marginBottom: 2 }}>{m.reply_to_author || 'Unknown'}</div>
                 <div style={{ color: 'rgba(255,255,255,0.6)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 200 }}>
                   {m.reply_to_preview || '...'}

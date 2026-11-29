@@ -5,6 +5,12 @@ export default async function handler(req, res) {
 
   const { email, password, fullName, studentId, user_type, gender, id_verified, id_photo_base64, id_photo_ext, selfie_base64, selfie_ext } = req.body;
 
+  // Validate 7-digit Student ID
+  const cleanStudentId = String(studentId || '').trim();
+  if (!/^\d{7}$/.test(cleanStudentId)) {
+    return res.status(400).json({ message: 'CTU ID must be exactly 7 digits (numbers only).' });
+  }
+
   // Validate gender
   const VALID_GENDERS = ['Male', 'Female', 'Prefer not to say'];
   if (!VALID_GENDERS.includes(gender)) {

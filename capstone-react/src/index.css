@@ -5958,3 +5958,13 @@ div:hover > .reaction-names-tooltip { opacity: 1; }
     line-height: 1.2;
   }
 }
+
+/* Reply-to-message jump highlight */
+@keyframes chatReplyHighlight {
+  0%   { box-shadow: 0 0 0 2px var(--cyber-cyan), 0 0 18px rgba(0, 240, 255, 0.45); background: rgba(0, 240, 255, 0.14); }
+  70%  { box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.5), 0 0 12px rgba(0, 240, 255, 0.25); }
+  100% { box-shadow: none; }
+}
+.chat-row-highlight .chat-bubble {
+  animation: chatReplyHighlight 1.8s ease-out;
+}

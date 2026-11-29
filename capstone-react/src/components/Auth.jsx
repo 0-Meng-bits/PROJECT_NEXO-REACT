@@ -42,13 +42,26 @@ export default function Auth() {
     }
   }, [navigate]);
 
-  const update = (e) => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
+  const update = (e) => {
+    const { name, value } = e.target;
+    if (name === 'ctuId' && mode === 'signup') {
+      // Student IDs are strictly 7 digits (numbers only)
+      const digitsOnly = value.replace(/\D/g, '').slice(0, 7);
+      setForm(f => ({ ...f, ctuId: digitsOnly }));
+      return;
+    }
+    setForm(f => ({ ...f, [name]: value }));
+  };
 
   const signupUrl = getApiUrl('/api/signup');
 
   // Called when signup form is submitted — proceed directly to ID + Selfie verification
   const handleSignupFormSubmit = (e) => {
     e.preventDefault();
+    if (!/^\d{7}$/.test(form.ctuId.trim())) {
+      alert('SYSTEM_ALERT: CTU ID must be exactly 7 digits (numbers only).');
+      return;
+    }
     if (form.password.length < 6) {
       alert('SYSTEM_ALERT: Password must be at least 6 characters.');
       return;
@@ -432,7 +445,9 @@ export default function Auth() {
                 <div className="input-group">
                   <label>CTU_ID</label>
                   <input name="ctuId" value={form.ctuId} onChange={update}
-                    placeholder="e.g. 1234567" required disabled={loading} />
+                    inputMode="numeric" pattern="\d{7}" maxLength={7}
+                    title="Student ID must be exactly 7 digits (e.g. 1234567)"
+                    placeholder="7-digit ID (e.g. 1234567)" required disabled={loading} />
                 </div>
                 <div className="input-group">
                   <label>FULL_NAME</label>
