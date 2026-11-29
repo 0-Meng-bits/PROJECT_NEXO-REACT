@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS accounts (
   ctu_id     text        UNIQUE NOT NULL,
   full_name  text        NOT NULL,
   email      text        UNIQUE,
-  user_type  text        DEFAULT 'Student' CHECK (user_type IN ('Student', 'Faculty', 'Admin')),
+  user_type  text        DEFAULT 'Student' CHECK (user_type IN ('Student', 'Admin')),
   created_at timestamptz DEFAULT now()
 );
 ALTER TABLE accounts ENABLE ROW LEVEL SECURITY;

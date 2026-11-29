@@ -4,7 +4,7 @@
 
 ## ABSTRACT
 
-This study aims to design and develop a community interaction platform intended to enhance information sharing, communication opportunities, and peer connectivity among Cebu Technological University - Danao-Barangan Campus stakeholders. As CTU transitions into a technological university, the platform addresses critical gaps in how students, faculty, and staff access campus information, connect with peers who share similar academic and personal interests, and engage with the broader university community in a centralized manner. The research employs a comprehensive framework evaluating the platform based on functional sustainability, usability, performance requirements, and security and reliability metrics, following the HEIFER 2011+ model. This paper presents the problem statement, research questions, and the systematic approach to developing a platform that meets both functional and non-functional requirements essential for modern academic community engagement.
+This study aims to design and develop a community interaction platform intended to enhance information sharing, communication opportunities, and peer connectivity among Cebu Technological University - Danao-Barangan Campus stakeholders. As CTU transitions into a technological university, the platform addresses critical gaps in how students and campus administrators access campus information, connect with peers who share similar academic and personal interests, and engage with the broader university community in a centralized manner. The research employs a comprehensive framework evaluating the platform based on functional sustainability, usability, performance requirements, and security and reliability metrics, following the HEIFER 2011+ model. This paper presents the problem statement, research questions, and the systematic approach to developing a platform that meets both functional and non-functional requirements essential for modern academic community engagement.
 
 **Keywords:** Community Interaction Platform, University Engagement, Usability Assessment, Digital Community, CTU Danao-Barangan
 
@@ -66,7 +66,7 @@ This research contributes to multiple stakeholder groups:
 
 **For Students:** Provides a centralized platform for accessing campus information, connecting with peers based on shared interests, and engaging meaningfully with the university community.
 
-**For Faculty and Staff:** Offers streamlined communication channels and efficient information dissemination mechanisms for campus-wide announcements and academic engagement.
+**For Campus Administrators:** Offers streamlined communication channels and efficient information dissemination mechanisms for campus-wide announcements and student engagement.
 
 **For University Administration:** Delivers insights into digital platform adoption, user engagement patterns, and community interaction dynamics that inform future technological infrastructure decisions.
 

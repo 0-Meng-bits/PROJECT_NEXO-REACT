@@ -8,10 +8,10 @@ Primary identity table for all users.
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
 | id | uuid | PRIMARY KEY, DEFAULT gen_random_uuid() | Unique user identifier |
-| ctu_id | text | UNIQUE, NOT NULL | Student/faculty ID (formerly student_id) |
+| ctu_id | text | UNIQUE, NOT NULL | Student ID (7 digits, formerly student_id) |
 | full_name | text | NOT NULL | User's full name |
 | email | text | UNIQUE, NOT NULL | Email address |
-| user_type | text | DEFAULT 'Student' | User role (Student/Faculty/Admin) |
+| user_type | text | DEFAULT 'Student' | User role (Student/Admin) |
 | created_at | timestamptz | DEFAULT now() | Account creation timestamp |
 
 **Relationships:**
