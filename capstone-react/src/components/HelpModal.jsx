@@ -224,7 +224,7 @@ export default function HelpModal({ user, onClose }) {
           {tab === 'video' && (
             <div>
               <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 16, lineHeight: 1.6 }}>
-                Watch this short tutorial to get familiar with all the features of NEXO Connect.
+                Watch this short introduction to learn what NEXO Connect is all about.
               </p>
               <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(0,240,255,0.2)' }}>
                 <VideoEmbed />
