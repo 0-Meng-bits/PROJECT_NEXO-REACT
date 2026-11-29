@@ -1209,6 +1209,23 @@ export default function UserPortal() {
             link_comm_id: targetComm.id,
           })));
         }
+      } else if (isAdmin) {
+        // Notify all verified non-banned users of campus-wide Admin Bulletin posts
+        const { data: verifiedUsers } = await supabase
+          .from('accounts')
+          .select('id, account_status!inner(is_verified, is_banned)')
+          .eq('account_status.is_verified', true)
+          .eq('account_status.is_banned', false)
+          .neq('id', user.id);
+
+        if (verifiedUsers && verifiedUsers.length > 0) {
+          await supabase.from('notifications').insert(verifiedUsers.map(u => ({
+            user_id: u.id,
+            type: 'new_announcement',
+            message: `📢 Campus Bulletin: ${bulletinPost.title.trim()}`,
+            link_comm_id: null,
+          })));
+        }
       }
       showToast('Published to Bulletin!');
     } else {
@@ -2644,7 +2661,6 @@ export default function UserPortal() {
                   .select('id, full_name, ctu_id, account_status(is_verified, is_banned), account_details(avatar_url)')
                   .or(`full_name.ilike.%${q}%,ctu_id.ilike.%${q}%`)
                   .limit(10);
-                if (user?.id) query = query.neq('id', user.id);
                 const { data, error } = await query;
                 if (error) console.error('[SEARCH] error:', error.message);
                 const filtered = (data || [])
@@ -2695,9 +2711,13 @@ export default function UserPortal() {
               {searchUsers.length > 0 && (
                 <>
                   <div className="search-result-label">USERS</div>
-                  {searchUsers.map(u => (
+                  {searchUsers.map(u => {
+                    const isSelf = u.id === user?.id;
+                    return (
                     <div key={u.id} className="search-result-item" onClick={() => {
-                      viewUserProfile(u.ctu_id); setSearch(''); setSearchUsers([]);
+                      if (isSelf) setShowProfile(true);
+                      else viewUserProfile(u.ctu_id);
+                      setSearch(''); setSearchUsers([]);
                     }}>
                       <div style={{ width: 28, height: 28, borderRadius: '50%', overflow: 'hidden', background: 'rgba(0,240,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: 'var(--cyber-cyan)', flexShrink: 0 }}>
                         {(u.avatar_url || u.account_details?.avatar_url)
@@ -2706,11 +2726,15 @@ export default function UserPortal() {
                         }
                       </div>
                       <div>
-                        <div style={{ fontSize: 13, color: 'var(--text-primary)' }}>{u.full_name}</div>
+                        <div style={{ fontSize: 13, color: 'var(--text-primary)' }}>
+                          {u.full_name}
+                          {isSelf && <span style={{ marginLeft: 6, fontSize: 10, color: 'var(--cyber-cyan)', fontWeight: 700 }}>(You)</span>}
+                        </div>
                         <div style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace' }}>{u.ctu_id}</div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </>
               )}
               {/* No results / loading */}
@@ -2796,6 +2820,8 @@ export default function UserPortal() {
                               setActiveChannelId(null);
                               setShowCircleAnnouncements(false); // open chat, not announcements
                               navTo('circles', n.link_comm_id);
+                            } else if (n.message?.startsWith('📢 Campus Bulletin:')) {
+                              navTo('bulletin', 'global');
                             } else {
                               navTo('global', 'global');
                               loadMessages('global', null);
