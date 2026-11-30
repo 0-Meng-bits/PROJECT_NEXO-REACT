@@ -3415,19 +3415,31 @@ export default function UserPortal() {
                           <div style={{ fontSize: 11, color: '#a78bfa', display: 'flex', alignItems: 'center', gap: 5 }}>
                             <i className="fa-solid fa-comments" style={{ fontSize: 10 }}></i> Thread · {newPost.anonymous ? 'Anonymous' : user.student_id}
                           </div>
-                          {/* Visibility toggle */}
-                          <button
-                            type="button"
-                            onClick={() => setNewPost(p => ({ ...p, visibility: p.visibility === 'public' ? 'connections' : 'public' }))}
-                            style={{
-                              background: 'none', border: `1px solid ${newPost.visibility === 'connections' ? '#a78bfa' : 'rgba(255,255,255,0.15)'}`,
-                              borderRadius: 20, padding: '3px 10px', cursor: 'pointer', fontSize: 11, fontFamily: 'inherit',
-                              color: newPost.visibility === 'connections' ? '#a78bfa' : 'var(--text-muted)',
-                              display: 'flex', alignItems: 'center', gap: 5, transition: '0.2s',
-                            }}>
-                            <i className={newPost.visibility === 'connections' ? 'fa-solid fa-lock' : 'fa-solid fa-earth-asia'} style={{ fontSize: 10 }}></i>
-                            {newPost.visibility === 'connections' ? 'Connections only' : 'Public'}
-                          </button>
+                          {/* Visibility selector */}
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 20, padding: 2 }}>
+                            {[
+                              { key: 'public', label: 'Public', icon: 'fa-solid fa-earth-asia', color: 'var(--cyber-cyan)' },
+                              { key: 'connections', label: 'Connections only', icon: 'fa-solid fa-lock', color: '#a78bfa' },
+                            ].map(v => {
+                              const active = (newPost.visibility || 'public') === v.key;
+                              return (
+                                <button
+                                  key={v.key}
+                                  type="button"
+                                  onClick={() => setNewPost(p => ({ ...p, visibility: v.key }))}
+                                  style={{
+                                    background: active ? `${v.color}20` : 'transparent',
+                                    border: active ? `1px solid ${v.color}` : '1px solid transparent',
+                                    borderRadius: 18, padding: '3px 10px', cursor: 'pointer', fontSize: 11, fontFamily: 'inherit', fontWeight: active ? 600 : 400,
+                                    color: active ? v.color : 'var(--text-muted)',
+                                    display: 'flex', alignItems: 'center', gap: 5, transition: '0.2s',
+                                  }}>
+                                  <i className={v.icon} style={{ fontSize: 10 }}></i>
+                                  {v.label}
+                                </button>
+                              );
+                            })}
+                          </div>
                           {/* Anonymous toggle */}
                           <button
                             type="button"
