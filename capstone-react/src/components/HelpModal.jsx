@@ -97,7 +97,7 @@ const FAQS = [
   },
   {
     q: 'Can I post anonymously?',
-    a: 'Anonymous posting is not available in the current version. All posts show your name and student ID.',
+    a: 'Yes, in the Threads feed! Toggle "Post Anonymously" when creating a thread to hide your name and student ID from other students. Official Bulletin posts always show the author, and Admins can still see real authors for moderation.',
   },
   {
     q: 'What are connections?',

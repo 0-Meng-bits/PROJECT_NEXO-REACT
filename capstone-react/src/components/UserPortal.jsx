@@ -968,7 +968,7 @@ export default function UserPortal() {
         community_id: null,
         media_url: mediaUrl,
         visibility: newPost.visibility || 'public',
-        anonymous: newPost.anonymous || false,
+        anonymous: (type === 'thread' || type === 'general') ? (newPost.anonymous || false) : false,
       }])
       .select('id')
       .single();
@@ -3412,7 +3412,7 @@ export default function UserPortal() {
                       <div className="home-composer-footer">
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                           <div style={{ fontSize: 11, color: '#a78bfa', display: 'flex', alignItems: 'center', gap: 5 }}>
-                            <i className="fa-solid fa-comments" style={{ fontSize: 10 }}></i> Thread ? {user.student_id}
+                            <i className="fa-solid fa-comments" style={{ fontSize: 10 }}></i> Thread · {newPost.anonymous ? 'Anonymous' : user.student_id}
                           </div>
                           {/* Visibility toggle */}
                           <button
@@ -3426,6 +3426,14 @@ export default function UserPortal() {
                             }}>
                             <i className={newPost.visibility === 'connections' ? 'fa-solid fa-lock' : 'fa-solid fa-earth-asia'} style={{ fontSize: 10 }}></i>
                             {newPost.visibility === 'connections' ? 'Connections only' : 'Public'}
+                          </button>
+                          {/* Anonymous toggle */}
+                          <button
+                            type="button"
+                            className={`home-anon-btn ${newPost.anonymous ? 'active' : ''}`}
+                            onClick={() => setNewPost(p => ({ ...p, anonymous: !p.anonymous }))}>
+                            <i className="fa-solid fa-user-secret" style={{ fontSize: 11 }}></i>
+                            {newPost.anonymous ? 'Anonymous' : 'Post Anonymously'}
                           </button>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
