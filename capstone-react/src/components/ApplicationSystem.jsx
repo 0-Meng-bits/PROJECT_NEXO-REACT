@@ -50,6 +50,8 @@ async function syncQuestionOptions(questionId, options) {
   }
 }
 
+const isAppDeadlinePassed = (app) => Boolean(app?.deadline && new Date(app.deadline) < new Date());
+
 // -- Application FORM BUILDER (leader side) --------------------------------------
 // Now supports multiple named Applications per circle
 export function ApplicationFormBuilder({ comm, onToggle }) {
@@ -67,7 +69,12 @@ export function ApplicationFormBuilder({ comm, onToggle }) {
       .select('*, application_submissions(count)')
       .eq('community_id', comm.id)
       .order('created_at', { ascending: false });
-    setApplications(data || []);
+    const rows = data || [];
+    const expiredOpenIds = rows.filter(a => a.is_open && isAppDeadlinePassed(a)).map(a => a.id);
+    if (expiredOpenIds.length > 0) {
+      supabase.from('applications').update({ is_open: false }).in('id', expiredOpenIds).then(() => {});
+    }
+    setApplications(rows.map(a => (a.is_open && isAppDeadlinePassed(a) ? { ...a, is_open: false } : a)));
     setLoading(false);
   }, [comm.id]);
 
@@ -156,7 +163,12 @@ export function ApplicationFormBuilder({ comm, onToggle }) {
   };
 
   const toggleApplicationOpen = async (aud) => {
+    if (!aud.is_open && isAppDeadlinePassed(aud)) {
+      alert('This application has passed its deadline and cannot be reopened.');
+      return;
+    }
     await supabase.from('applications').update({ is_open: !aud.is_open }).eq('id', aud.id);
+    setSelectedApplication(prev => prev?.id === aud.id ? { ...prev, is_open: !aud.is_open } : prev);
     loadApplications();
   };
 
@@ -542,10 +554,15 @@ export function ApplicationApplicationForm({ comm, Application, appTitle, applic
       (subsRes.data || []).forEach(s => { map[s.application_id] = s; });
       setExistingSubmissions(map);
 
+      const expiredOpenIds = (data || []).filter(a => a.is_open && isAppDeadlinePassed(a)).map(a => a.id);
+      if (expiredOpenIds.length > 0) {
+        supabase.from('applications').update({ is_open: false }).in('id', expiredOpenIds).then(() => {});
+      }
+
       const isMember = Boolean(membership?.id);
       // Only offer applications whose deadline hasn't passed and that match the user's membership status
       const open = (data || []).filter(a => {
-        if (a.deadline && new Date(a.deadline) < new Date()) return false;
+        if (isAppDeadlinePassed(a)) return false;
         if (!isMember && a.type === 'internal') return false;
         return true;
       });
@@ -630,6 +647,11 @@ export function ApplicationApplicationForm({ comm, Application, appTitle, applic
   };
 
   const submit = async () => {
+    if (!activeApp?.id) { alert('No active application form selected.'); return; }
+    if (!activeApp.is_open || isAppDeadlinePassed(activeApp)) {
+      alert('This application is closed because the deadline has passed.');
+      return;
+    }
     if (Object.values(uploadingFiles).some(Boolean)) {
       alert('Please wait for your file upload to finish.');
       return;
@@ -782,16 +804,42 @@ export function ApplicationApplicationForm({ comm, Application, appTitle, applic
               </div>
             );
           }
+          const deadlinePassed = isAppDeadlinePassed(activeApp);
+          const isClosed = !activeApp.is_open || deadlinePassed;
+          if (isClosed) {
+            return (
+              <div style={{ textAlign: 'center', padding: '16px 8px' }}>
+                <div style={{
+                  width: 52, height: 52, borderRadius: '50%', margin: '0 auto 14px',
+                  background: 'rgba(247,95,95,0.1)', border: '1px solid rgba(247,95,95,0.35)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <i className="fa-solid fa-door-closed" style={{ fontSize: 22, color: 'var(--red)' }}></i>
+                </div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--red)', marginBottom: 6 }}>
+                  Application Closed
+                </div>
+                <p style={{ color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.6, marginBottom: 20 }}>
+                  {deadlinePassed && activeApp.deadline
+                    ? `The deadline for "${activeApp.title}" passed on ${new Date(activeApp.deadline).toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' })} at ${new Date(activeApp.deadline).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`
+                    : `"${activeApp.title}" is no longer accepting applications.`}
+                </p>
+                <button className="cyber-btn secondary" onClick={onCancel} style={{ width: '100%' }}>
+                  Close
+                </button>
+              </div>
+            );
+          }
           return (
           <>
             {activeApp.deadline && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 8, marginBottom: 16,
-                background: new Date(activeApp.deadline) < new Date() ? 'rgba(247,95,95,0.08)' : 'rgba(252,238,10,0.07)',
-                border: '1px solid ' + (new Date(activeApp.deadline) < new Date() ? 'rgba(247,95,95,0.3)' : 'rgba(252,238,10,0.3)') }}>
-                <i className="fa-solid fa-clock" style={{ color: new Date(activeApp.deadline) < new Date() ? 'var(--red)' : 'var(--cyber-yellow)', fontSize: 13 }}></i>
+                background: 'rgba(252,238,10,0.07)',
+                border: '1px solid rgba(252,238,10,0.3)' }}>
+                <i className="fa-solid fa-clock" style={{ color: 'var(--cyber-yellow)', fontSize: 13 }}></i>
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: new Date(activeApp.deadline) < new Date() ? 'var(--red)' : 'var(--cyber-yellow)' }}>
-                    {new Date(activeApp.deadline) < new Date() ? 'Application Closed' : 'Deadline'}
+                  <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--cyber-yellow)' }}>
+                    Deadline
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-primary)' }}>
                     {new Date(activeApp.deadline).toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' })}
