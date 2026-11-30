@@ -26,6 +26,11 @@ export default function Auth() {
   });
   const navigate = useNavigate();
 
+  // Reset theme to default on login/signup — user-selected themes only apply inside the portal
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', 'cyber-dark');
+  }, []);
+
   // If already logged in (e.g., user pressed Back from /admin or /portal), keep them inside the app
   useEffect(() => {
     const token = localStorage.getItem('accessToken');
