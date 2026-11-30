@@ -4940,7 +4940,7 @@ export default function UserPortal() {
           viewerStudentId={user?.student_id}
           onSaved={(updated) => {
             setCommunities(prev => prev.map(c => c.id === updated.id ? { ...c, ...updated } : c));
-            loadCommunities();
+            setTimeout(() => loadCommunities(), 1500);
             showToast('SETTINGS_SAVED');
           }}
           onGivePoints={(member) => {

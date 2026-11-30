@@ -198,7 +198,7 @@ export default async function handler(req, res) {
         }
       }
 
-      return res.json({ success: true });
+      return res.json({ success: true, logo_url: updates.logo_url ?? null, cover_url: updates.cover_url ?? null });
     }
 
     return res.status(400).json({ error: 'Invalid action' });

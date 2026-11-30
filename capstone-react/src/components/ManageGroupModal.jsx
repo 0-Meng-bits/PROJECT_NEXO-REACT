@@ -314,7 +314,14 @@ export default function ManageGroupModal({ comm, onClose, onSaved, viewerIsOwner
         setSaving(false);
         return;
       }
-      onSaved({ ...comm, ...updates, interest_tag: form.interest_tags.join(',') });
+      const saved = await res.json().catch(() => ({}));
+      onSaved({
+        ...comm,
+        ...updates,
+        logo_url: saved.logo_url ?? updates.logo_url,
+        cover_url: saved.cover_url ?? updates.cover_url,
+        interest_tag: form.interest_tags.join(','),
+      });
       onClose();
     } catch (err) {
       alert('Failed to save: ' + err.message);
