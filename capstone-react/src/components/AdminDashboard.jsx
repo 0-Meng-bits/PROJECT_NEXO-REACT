@@ -2581,7 +2581,7 @@ export default function AdminDashboard() {
       {showLogoutConfirm && (
         <div className="modal-overlay" onClick={handleCancelAdminLogout}>
           <div className="modal-box" style={{ maxWidth: 380, textAlign: 'center' }} onClick={e => e.stopPropagation()}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🚪</div>
+            <img src="/logoo.png" alt="NEXO" style={{ width: 56, height: 56, objectFit: 'contain', marginBottom: 12 }} />
             <h3 style={{ marginBottom: 8 }}>Log Out of Admin?</h3>
             <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 22 }}>
               Are you sure you want to exit the Admin Dashboard and log out?
