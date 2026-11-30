@@ -1296,7 +1296,7 @@ export default function AdminDashboard() {
             <i className="fa-solid fa-file-shield"></i>
             <span>View Agreement</span>
           </div>
-          <div className="adm-nav-item" onClick={() => { adminLeavingRef.current = true; localStorage.removeItem('currentUser'); localStorage.removeItem('accessToken'); localStorage.removeItem('refreshToken'); navigate('/', { replace: true }); }}>
+          <div className="adm-nav-item" onClick={() => setShowLogoutConfirm(true)}>
             <i className="fa-solid fa-arrow-right-from-bracket"></i>
             <span>Logout</span>
           </div>
