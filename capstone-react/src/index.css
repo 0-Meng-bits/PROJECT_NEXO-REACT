@@ -3205,12 +3205,25 @@ div:hover > .reaction-names-tooltip { opacity: 1; }
     margin: 0 10px 10px 10px !important;
     border-radius: 0 0 15px 15px !important;
   }
-  /* Post type buttons â€” smaller on mobile so they fit in 2 rows max */
+  /* Post type buttons — smaller on mobile so they fit in 2 rows max */
   .home-type-btn {
     padding: 4px 9px;
     font-size: 10px;
   }
   .home-composer-types { gap: 4px; }
+  .home-post-composer { padding: 14px; }
+  .home-composer-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .home-composer-footer > div:last-child {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
 
   /* Top nav */
   .top-nav-bar { padding: 0 12px; gap: 8px; }
