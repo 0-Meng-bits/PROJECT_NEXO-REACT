@@ -444,6 +444,51 @@ export default function UserPortal() {
     }
   };
 
+  // Shared helper: block-check + hydrate profile modal state for a fetched account record
+  const openUserProfileRecord = async (data) => {
+    if (user?.id && data?.id && user.id !== data.id) {
+      const { data: blockRows } = await supabase
+        .from('blocks')
+        .select('blocker_id, blocked_id')
+        .or(`and(blocker_id.eq.${user.id},blocked_id.eq.${data.id}),and(blocker_id.eq.${data.id},blocked_id.eq.${user.id})`);
+      if (blockRows?.length) {
+        const blockedByThem = blockRows.some(b => b.blocker_id === data.id);
+        showToast(
+          blockedByThem
+            ? 'This profile is unavailable.'
+            : 'You have blocked this user. Unblock them in your Profile to view theirs.'
+        );
+        return;
+      }
+    }
+    const { data: interestRows } = await supabase.from('user_interests').select('interest').eq('user_id', data.id);
+    const statusObj = Array.isArray(data.account_status) ? data.account_status[0] : data.account_status;
+    const detailObj = Array.isArray(data.account_details) ? data.account_details[0] : data.account_details;
+    const flat = {
+      ...data,
+      student_id: data.ctu_id,
+      is_verified: statusObj?.is_verified,
+      ...(detailObj || {}),
+      interests: (interestRows || []).map(r => r.interest),
+    };
+    delete flat.account_status; delete flat.account_details;
+    const { data: memberships } = await supabase
+      .from('memberships')
+      .select('community_id')
+      .eq('user_id', data.id)
+      .in('status', ['active', 'approved']);
+    let circles = [];
+    if (memberships?.length) {
+      const commIds = memberships.map(m => m.community_id);
+      const { data: comms } = await supabase
+        .from('communities')
+        .select('id, name, icon, cover_url, logo_url, category')
+        .in('id', commIds);
+      circles = comms || [];
+    }
+    setViewingProfile({ ...flat, _circles: circles });
+  };
+
   const viewUserProfile = async (studentId) => {
     if (!studentId) return;
     // If clicking on own profile, open the full own-profile modal instead of read-only view
@@ -456,32 +501,7 @@ export default function UserPortal() {
       .select('id, full_name, ctu_id, user_type, account_status(is_verified), account_details(program, year_level, avatar_url, cover_url, gender, bio)')
       .eq('ctu_id', String(studentId)).single();
     if (!error && data) {
-      const { data: interestRows } = await supabase.from('user_interests').select('interest').eq('user_id', data.id);
-      const statusObj = Array.isArray(data.account_status) ? data.account_status[0] : data.account_status;
-      const detailObj = Array.isArray(data.account_details) ? data.account_details[0] : data.account_details;
-      const flat = {
-        ...data,
-        student_id: data.ctu_id,
-        is_verified: statusObj?.is_verified,
-        ...(detailObj || {}),
-        interests: (interestRows || []).map(r => r.interest),
-      };
-      delete flat.account_status; delete flat.account_details;
-      const { data: memberships } = await supabase
-        .from('memberships')
-        .select('community_id')
-        .eq('user_id', data.id)
-        .in('status', ['active', 'approved']);
-      let circles = [];
-      if (memberships?.length) {
-        const commIds = memberships.map(m => m.community_id);
-        const { data: comms } = await supabase
-          .from('communities')
-          .select('id, name, icon, cover_url, logo_url, category')
-          .in('id', commIds);
-        circles = comms || [];
-      }
-      setViewingProfile({ ...flat, _circles: circles });
+      await openUserProfileRecord(data);
     } else {
       console.error('viewUserProfile error:', error, 'studentId:', studentId);
     }
@@ -496,19 +516,7 @@ export default function UserPortal() {
       .select('id, full_name, ctu_id, user_type, account_status(is_verified), account_details(program, year_level, avatar_url, cover_url, gender, bio)')
       .eq('id', userId).single();
     if (!error && data) {
-      const { data: interestRows } = await supabase.from('user_interests').select('interest').eq('user_id', data.id);
-      const statusObj = Array.isArray(data.account_status) ? data.account_status[0] : data.account_status;
-      const detailObj = Array.isArray(data.account_details) ? data.account_details[0] : data.account_details;
-      const flat = { ...data, student_id: data.ctu_id, is_verified: statusObj?.is_verified, ...(detailObj || {}), interests: (interestRows || []).map(r => r.interest) };
-      delete flat.account_status; delete flat.account_details;
-      const { data: memberships } = await supabase.from('memberships').select('community_id').eq('user_id', data.id).in('status', ['active', 'approved']);
-      let circles = [];
-      if (memberships?.length) {
-        const commIds = memberships.map(m => m.community_id);
-        const { data: comms } = await supabase.from('communities').select('id, name, icon, cover_url, logo_url, category').in('id', commIds);
-        circles = comms || [];
-      }
-      setViewingProfile({ ...flat, _circles: circles });
+      await openUserProfileRecord(data);
     }
   };
 
