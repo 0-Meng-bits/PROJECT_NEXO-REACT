@@ -1161,9 +1161,12 @@ export default function ProfileModal({ user, communities, onClose, onLogout, onA
                       const other = c.user_id === curId ? c.recipient : c.requester;
                       const name = other?.full_name || 'Unknown';
                       const ini = (name[0] || 'U').toUpperCase();
+                      const connAvatar = other?.avatar_url;
                       return (
                         <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <div style={{ width: 28, height: 28, borderRadius: '50%', flexShrink: 0, background: 'rgba(0,240,255,0.1)', border: '1px solid rgba(0,240,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: 'var(--cyber-cyan)' }}>{ini}</div>
+                          <div style={{ width: 28, height: 28, borderRadius: '50%', flexShrink: 0, overflow: 'hidden', background: 'rgba(0,240,255,0.1)', border: '1px solid rgba(0,240,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: 'var(--cyber-cyan)' }}>
+                            {connAvatar ? <img src={connAvatar} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : ini}
+                          </div>
                           <div style={{ fontSize: 12, color: 'var(--text-primary)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{name}</div>
                           <button onClick={async () => {
                               if (!confirm(`Disconnect from ${name}?`)) return;

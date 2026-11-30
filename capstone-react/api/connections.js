@@ -76,13 +76,23 @@ export default async function handler(req, res) {
       .from('connections')
       .select(`
         id, user_id, connected_user_id, status, created_at, updated_at,
-        requester:accounts!user_id(id, full_name, ctu_id),
-        recipient:accounts!connected_user_id(id, full_name, ctu_id)
+        requester:accounts!user_id(id, full_name, ctu_id, account_details(avatar_url)),
+        recipient:accounts!connected_user_id(id, full_name, ctu_id, account_details(avatar_url))
       `)
       .or(`user_id.eq.${userId},connected_user_id.eq.${userId}`);
 
     if (error) return res.status(400).json({ message: error.message });
-    return res.json(data || []);
+    const extractAvatar = (acct) => {
+      if (!acct) return acct;
+      const details = Array.isArray(acct.account_details) ? acct.account_details[0] : acct.account_details;
+      const { account_details: _, ...rest } = acct;
+      return { ...rest, avatar_url: details?.avatar_url || null };
+    };
+    return res.json((data || []).map(row => ({
+      ...row,
+      requester: extractAvatar(row.requester),
+      recipient: extractAvatar(row.recipient),
+    })));
   }
 
   if (req.method !== 'POST') return res.status(405).end();
