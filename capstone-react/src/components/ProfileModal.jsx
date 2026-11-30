@@ -612,7 +612,7 @@ export default function ProfileModal({ user, communities, onClose, onLogout, onA
       const res = await fetch(getApiUrl(`/api/update-profile?userId=${user.id}`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ full_name: editForm.full_name, program: editForm.program, year_level: editForm.year_level, interests: editForm.interests, bio: editForm.bio, discoverable: editForm.discoverable !== false }),
+        body: JSON.stringify({ program: editForm.program, year_level: editForm.year_level, interests: editForm.interests, bio: editForm.bio, discoverable: editForm.discoverable !== false }),
       });
       if (!res.ok) {
         // Fallback: save directly via authenticated Supabase client
@@ -622,10 +622,7 @@ export default function ProfileModal({ user, communities, onClose, onLogout, onA
           bio: editForm.bio,
           discoverable: editForm.discoverable !== false,
         };
-        const [accRes, detRes, delIntRes] = await Promise.all([
-          editForm.full_name?.trim()
-            ? supabase.from('accounts').update({ full_name: editForm.full_name.trim() }).eq('id', user.id)
-            : Promise.resolve({ error: null }),
+        const [detRes, delIntRes] = await Promise.all([
           supabase.from('account_details').upsert([{ id: user.id, ...detailsPayload }], { onConflict: 'id' }),
           supabase.from('user_interests').delete().eq('user_id', user.id),
         ]);
@@ -636,9 +633,9 @@ export default function ProfileModal({ user, communities, onClose, onLogout, onA
           );
           intErr = insIntRes.error;
         }
-        if (accRes.error || detRes.error || intErr) {
+        if (detRes.error || intErr) {
           const errData = await res.json().catch(() => ({}));
-          const msg = errData.message || detRes.error?.message || accRes.error?.message || intErr?.message || 'Failed to save profile changes.';
+          const msg = errData.message || detRes.error?.message || intErr?.message || 'Failed to save profile changes.';
           onShowToast ? onShowToast(msg) : alert(msg);
           setSaving(false);
           return;
@@ -646,7 +643,8 @@ export default function ProfileModal({ user, communities, onClose, onLogout, onA
       }
       setProfile({ ...editForm });
       const stored = JSON.parse(localStorage.getItem('currentUser') || '{}');
-      const updates = { ...editForm };
+      const { full_name: _ignoredName, ...editableUpdates } = editForm;
+      const updates = { ...editableUpdates };
 
       if (pendingCoverUrl) {
         const token = localStorage.getItem('accessToken');
@@ -886,22 +884,17 @@ export default function ProfileModal({ user, communities, onClose, onLogout, onA
 
             <div style={{ paddingBottom: 8, flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                {editing ? (
-                  <input value={editForm.full_name} onChange={e => setEditForm(f => ({ ...f, full_name: e.target.value }))} maxLength={60} autoComplete="off" className="profile-modal-name"
-                    style={{ fontSize: 24, fontWeight: 800, letterSpacing: 1, lineHeight: 1.2, background: 'transparent', border: 'none', borderBottom: '2px solid var(--cyber-cyan)', color: 'var(--text-primary)', outline: 'none', fontFamily: 'inherit', textTransform: 'uppercase', padding: '0 2px', width: 'auto', minWidth: 60, maxWidth: 260 }} placeholder="YOUR NAME" />
-                ) : (
-                  <span className="profile-modal-name" style={{
-                    fontSize: 24, fontWeight: 800, letterSpacing: 1, lineHeight: 1.2,
-                    ...(customizations?.name_color?.css_data
-                      ? (typeof customizations.name_color.css_data === 'string' ? JSON.parse(customizations.name_color.css_data) : customizations.name_color.css_data).gradient
-                        ? { background: (typeof customizations.name_color.css_data === 'string' ? JSON.parse(customizations.name_color.css_data) : customizations.name_color.css_data).gradient, backgroundSize: '100%', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', color: 'transparent', display: 'inline-block' }
-                        : { color: (typeof customizations.name_color.css_data === 'string' ? JSON.parse(customizations.name_color.css_data) : customizations.name_color.css_data).color }
-                      : { color: 'var(--text-primary)' }
-                    )
-                  }}>
-                    {user.full_name?.toUpperCase()}
-                  </span>
-                )}
+                <span className="profile-modal-name" style={{
+                  fontSize: 24, fontWeight: 800, letterSpacing: 1, lineHeight: 1.2,
+                  ...(customizations?.name_color?.css_data
+                    ? (typeof customizations.name_color.css_data === 'string' ? JSON.parse(customizations.name_color.css_data) : customizations.name_color.css_data).gradient
+                      ? { background: (typeof customizations.name_color.css_data === 'string' ? JSON.parse(customizations.name_color.css_data) : customizations.name_color.css_data).gradient, backgroundSize: '100%', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', color: 'transparent', display: 'inline-block' }
+                      : { color: (typeof customizations.name_color.css_data === 'string' ? JSON.parse(customizations.name_color.css_data) : customizations.name_color.css_data).color }
+                    : { color: 'var(--text-primary)' }
+                  )
+                }}>
+                  {user.full_name?.toUpperCase()}
+                </span>
                 {customizations?.badge && <span style={{ fontSize: 16 }} title={customizations.badge.name}>{customizations.badge.preview_url}</span>}
                 {user?.gender === 'Male' && <i className="fa-solid fa-mars" style={{ fontSize: 13, color: 'var(--cyber-cyan)', marginLeft: 4 }} title="Male" />}
                 {user?.gender === 'Female' && <i className="fa-solid fa-venus" style={{ fontSize: 13, color: '#f472b6', marginLeft: 4 }} title="Female" />}
