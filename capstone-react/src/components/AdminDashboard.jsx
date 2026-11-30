@@ -1318,7 +1318,7 @@ export default function AdminDashboard() {
                 <i className="fa-solid fa-arrow-left"></i> Back
               </button>
             )}
-            <button className="adm-refresh-btn" onClick={fetchData}>
+            <button className="adm-refresh-btn" onClick={() => { fetchData(); loadCampusEvents(); fetchCircleRequests(); }}>
               <i className="fa-solid fa-rotate-right"></i> Refresh
             </button>
           </div>
