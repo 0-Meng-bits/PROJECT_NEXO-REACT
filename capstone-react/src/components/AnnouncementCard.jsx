@@ -182,7 +182,7 @@ function ShowcaseTagBar({ announcementId, authorId, communityId, currentUserId, 
   );
 }
 
-function AnnouncementCard({ a, user, onPin, onDelete, onVote, onApply, onReport, avatarCache, communityCreatorId, onReload, onViewEvents, onViewProfile, onViewProfileById }) {
+function AnnouncementCard({ a, user, onPin, onDelete, onVote, onApply, onReport, avatarCache, communityCreatorId, onReload, onViewEvents, onViewProfile, onViewProfileById, onShowToast }) {
   const type = POST_TYPE[a.post_type] || POST_TYPE.general;
   const isAnon = !!a.anonymous || a.author_name === 'Anonymous';
   const displayName = isAnon ? 'Anonymous' : a.author_name;
@@ -689,8 +689,11 @@ function AnnouncementCard({ a, user, onPin, onDelete, onVote, onApply, onReport,
           currentUserId={user.id}
           currentUserName={user.full_name || user.student_id || 'User'}
           onShowToast={(msg) => {
-            // Use existing toast system if available, or console.error
-            console.error(msg);
+            if (onShowToast) {
+              onShowToast(msg);
+            } else {
+              alert(msg);
+            }
           }}
         />
       )}

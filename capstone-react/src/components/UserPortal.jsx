@@ -1026,6 +1026,7 @@ export default function UserPortal() {
       const valid = newCirclePost.pollOptions.filter(o => o.trim());
       if (valid.length < 2) { alert('A poll needs at least 2 options.'); return; }
     }
+    const comm = communities.find(c => c.id === commId);
     // Restrict announcement/event/poll to Leader (3) and Co-Leader (2); all members can post thread, plus question (academic) and showcase (hobby)
     const isMemberAllowedType =
       newCirclePost.post_type === 'thread' ||
@@ -1055,7 +1056,6 @@ export default function UserPortal() {
       try { mediaUrl = await uploadMediaFile(postPendingMedia.file, user.id, postPendingMedia.mediaType); } catch { /* non-fatal */ }
     }
 
-    const comm = communities.find(c => c.id === commId);
     const isBulletinCrossPost = Boolean(comm?.is_official && crossPostToFeed && myRankLevel >= 2 && newCirclePost.post_type !== 'thread');
 
     const postPayload = {
@@ -3471,6 +3471,7 @@ export default function UserPortal() {
                     {threadPosts.map(a => (
                       <AnnouncementCard key={a.id} a={a} user={user}
                         avatarCache={avatarCache}
+                        onShowToast={showToast}
                         onPin={togglePin}
                         onDelete={deleteAnnouncement}
                         onVote={handleVote}
@@ -3722,6 +3723,7 @@ export default function UserPortal() {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                       {pastAnnouncements.filter(a => a.author_type === 'Admin' || a.community_id !== null || a.cross_posted_from != null).map(a => (
                         <AnnouncementCard key={a.id} a={a} user={user} avatarCache={avatarCache}
+                          onShowToast={showToast}
                           onPin={togglePin} onDelete={deleteAnnouncement} onVote={handleVote}
                           onReport={(data) => setShowReport(data)} onViewProfile={viewUserProfile}
                           onViewProfileById={viewUserProfileById}
@@ -3752,6 +3754,7 @@ export default function UserPortal() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                     {filtered.map(a => (
                       <AnnouncementCard key={a.id} a={a} user={user} avatarCache={avatarCache}
+                        onShowToast={showToast}
                         onPin={togglePin} onDelete={deleteAnnouncement} onVote={handleVote}
                         onReport={(data) => setShowReport(data)} onViewProfile={viewUserProfile}
                         onViewProfileById={viewUserProfileById}
@@ -4400,7 +4403,7 @@ export default function UserPortal() {
                           </div>
                         ) : pastCircleAnnouncements.map(a => (
                           <AnnouncementCard key={a.id} a={a} user={user}
-                            avatarCache={avatarCache} onPin={togglePin}
+                            avatarCache={avatarCache} onPin={togglePin} onShowToast={showToast}
                             onDelete={(id) => { supabase.from('announcements').delete().eq('id', id); loadPastCircleAnnouncements(activeCommId); }}
                             onVote={handleCircleVote} onReport={(data) => setShowReport(data)}
                             onViewProfile={viewUserProfile} onViewProfileById={viewUserProfileById}
@@ -4477,6 +4480,7 @@ export default function UserPortal() {
                         return filtered.map(a => (
                           <AnnouncementCard key={a.id} a={a} user={user}
                             avatarCache={avatarCache}
+                            onShowToast={showToast}
                             onPin={togglePin}
                             onDelete={(id) => { deleteAnnouncement(id); loadCircleAnnouncements(activeCommId); }}
                             onVote={handleCircleVote}
