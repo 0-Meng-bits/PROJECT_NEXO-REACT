@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -382,6 +382,8 @@ export default function UserPortal() {
     localStorage.removeItem('currentUser');
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
+    // Reset theme to default so Landing/Auth pages always show cyber-dark
+    document.documentElement.setAttribute('data-theme', 'cyber-dark');
     navigate('/auth');
   };
 

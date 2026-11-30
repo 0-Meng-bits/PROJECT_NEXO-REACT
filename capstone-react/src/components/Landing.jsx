@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { loadTheme } from '../lib/theme';
+
 import { NEXO_YOUTUBE_EMBED_URL } from '../lib/constants';
 import VideoEmbed from './VideoEmbed';
 
@@ -40,7 +40,8 @@ export default function Landing({ onEnter }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    loadTheme();
+    // Reset theme to default on landing page — user-selected themes only apply inside the portal
+    document.documentElement.setAttribute('data-theme', 'cyber-dark');
     const t = setTimeout(() => setVisible(true), 80);
     return () => clearTimeout(t);
   }, []);
