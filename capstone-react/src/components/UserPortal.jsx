@@ -292,6 +292,7 @@ export default function UserPortal() {
   const [newChannelType, setNewChannelType] = useState('chat'); // chat, tasks (tasks only for project circles)
   const [activeCategory, setActiveCategory] = useState('all');
   const [feedFilter, setFeedFilter] = useState('all'); // filter for home feed post types
+  const [threadVisibilityFilter, setThreadVisibilityFilter] = useState('all'); // 'all' | 'public' | 'connections'
   const [homeFeedTab, setHomeFeedTab] = useState('official'); // 'official' | 'community'
   const [showHomeFeedArchive, setShowHomeFeedArchive] = useState(false);
   const [pastAnnouncements, setPastAnnouncements] = useState([]);
@@ -3453,13 +3454,8 @@ export default function UserPortal() {
               )}
 
               {/* -- THREADS FEED -- */}
-              <div className="home-section-header" style={{ marginTop: 4 }}>
-                <span><i className="fa-solid fa-comments" style={{ marginRight: 8, color: '#a78bfa' }}></i>Threads</span>
-                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{announcements.filter(a => a.post_type === 'thread' || a.post_type === 'general').length} posts</span>
-              </div>
-
               {(() => {
-                const threadPosts = announcements.filter(a => {
+                const visibleThreads = announcements.filter(a => {
                   if (a.post_type !== 'thread' && a.post_type !== 'general') return false;
                   if (a.visibility === 'connections') {
                     // Show if viewer is the author OR is an accepted connection of the author
@@ -3467,39 +3463,83 @@ export default function UserPortal() {
                   }
                   return true; // public
                 });
-                return threadPosts.length === 0 ? (
-                  <div className="post" style={{ textAlign: 'center', padding: 32 }}>
-                    <i className="fa-solid fa-comments" style={{ fontSize: 28, color: 'var(--text-muted)', display: 'block', marginBottom: 10 }}></i>
-                    <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
-                      {user?.is_verified ? 'No threads yet. Be the first to start one!' : 'No threads yet. Verify your account to post.'}
-                    </p>
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                    {threadPosts.map(a => (
-                      <AnnouncementCard key={a.id} a={a} user={user}
-                        avatarCache={avatarCache}
-                        onShowToast={showToast}
-                        onPin={togglePin}
-                        onDelete={deleteAnnouncement}
-                        onVote={handleVote}
-                        onReport={(data) => setShowReport(data)}
-                        onViewProfile={viewUserProfile}
-                        onViewProfileById={viewUserProfileById}
-                        onApply={(ann) => {
-                          const match = ann.title?.match(/\(([^)]+)\)$/);
-                          const commName = match?.[1];
-                          const comm = commName
-                            ? communities.find(c => c.name === commName)
-                            : communities.find(c => ann.title?.includes(c.name));
-                          if (comm) {
-                            const appTitle = ann.title?.replace(/^Application Open - /, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
-                            setShowApplicationForm({ comm, appTitle });
-                          } else alert('Could not find the circle. Try visiting the circle directly.');
-                        }}
-                        onViewEvents={() => { setShowEventsModal(true); loadEvents(); }} />
-                    ))}
-                  </div>
+                const threadPosts = visibleThreads.filter(a => {
+                  if (threadVisibilityFilter === 'connections') return a.visibility === 'connections';
+                  if (threadVisibilityFilter === 'public') return a.visibility !== 'connections';
+                  return true;
+                });
+                return (
+                  <>
+                    <div className="home-section-header" style={{ marginTop: 4 }}>
+                      <span><i className="fa-solid fa-comments" style={{ marginRight: 8, color: '#a78bfa' }}></i>Threads</span>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{threadPosts.length} {threadPosts.length === 1 ? 'post' : 'posts'}</span>
+                    </div>
+
+                    {/* Visibility filter pills */}
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+                      {[
+                        { key: 'all', label: 'All', icon: 'fa-solid fa-layer-group', color: '#a78bfa' },
+                        { key: 'public', label: 'Public', icon: 'fa-solid fa-earth-asia', color: 'var(--cyber-cyan)' },
+                        { key: 'connections', label: 'Connections Only', icon: 'fa-solid fa-lock', color: '#a78bfa' },
+                      ].map(f => {
+                        const isActive = threadVisibilityFilter === f.key;
+                        return (
+                          <button
+                            key={f.key}
+                            type="button"
+                            onClick={() => setThreadVisibilityFilter(f.key)}
+                            style={{
+                              padding: '5px 12px', borderRadius: 20, border: `1px solid ${isActive ? f.color : 'rgba(255,255,255,0.1)'}`,
+                              background: isActive ? 'rgba(167,139,250,0.12)' : 'transparent',
+                              color: isActive ? f.color : 'var(--text-muted)',
+                              fontFamily: 'inherit', fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: '0.2s',
+                              display: 'flex', alignItems: 'center', gap: 5,
+                            }}>
+                            <i className={f.icon} style={{ fontSize: 10 }}></i>{f.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {threadPosts.length === 0 ? (
+                      <div className="post" style={{ textAlign: 'center', padding: 32 }}>
+                        <i className={threadVisibilityFilter === 'connections' ? 'fa-solid fa-lock' : 'fa-solid fa-comments'} style={{ fontSize: 28, color: 'var(--text-muted)', display: 'block', marginBottom: 10 }}></i>
+                        <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
+                          {threadVisibilityFilter === 'connections'
+                            ? 'No connections-only threads yet.'
+                            : threadVisibilityFilter === 'public'
+                              ? 'No public threads yet.'
+                              : user?.is_verified ? 'No threads yet. Be the first to start one!' : 'No threads yet. Verify your account to post.'}
+                        </p>
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                        {threadPosts.map(a => (
+                          <AnnouncementCard key={a.id} a={a} user={user}
+                            avatarCache={avatarCache}
+                            onShowToast={showToast}
+                            onPin={togglePin}
+                            onDelete={deleteAnnouncement}
+                            onVote={handleVote}
+                            onReport={(data) => setShowReport(data)}
+                            onViewProfile={viewUserProfile}
+                            onViewProfileById={viewUserProfileById}
+                            onApply={(ann) => {
+                              const match = ann.title?.match(/\(([^)]+)\)$/);
+                              const commName = match?.[1];
+                              const comm = commName
+                                ? communities.find(c => c.name === commName)
+                                : communities.find(c => ann.title?.includes(c.name));
+                              if (comm) {
+                                const appTitle = ann.title?.replace(/^Application Open - /, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+                                setShowApplicationForm({ comm, appTitle });
+                              } else alert('Could not find the circle. Try visiting the circle directly.');
+                            }}
+                            onViewEvents={() => { setShowEventsModal(true); loadEvents(); }} />
+                        ))}
+                      </div>
+                    )}
+                  </>
                 );
               })()}
 
