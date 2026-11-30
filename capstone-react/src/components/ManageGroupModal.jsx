@@ -318,8 +318,8 @@ export default function ManageGroupModal({ comm, onClose, onSaved, viewerIsOwner
       onSaved({
         ...comm,
         ...updates,
-        logo_url: saved.logo_url ?? updates.logo_url,
-        cover_url: saved.cover_url ?? updates.cover_url,
+        logo_url: saved.logo_url !== undefined ? saved.logo_url : updates.logo_url,
+        cover_url: saved.cover_url !== undefined ? saved.cover_url : comm.cover_url,
         interest_tag: form.interest_tags.join(','),
       });
       onClose();

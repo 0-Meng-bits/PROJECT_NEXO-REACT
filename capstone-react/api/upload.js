@@ -157,7 +157,9 @@ export default async function handler(req, res) {
         if (!matches) return base64;
         const ext = matches[1] === 'jpeg' ? 'jpg' : matches[1];
         const buffer = Buffer.from(matches[2], 'base64');
-        const storagePath = `communities/${communityId}/${pathKey}.${ext}`;
+        // Use a timestamp-versioned filename so the CDN never serves a stale cached image
+        const ts = Date.now();
+        const storagePath = `communities/${communityId}/${pathKey}_${ts}.${ext}`;
         const { error: upErr } = await supabaseAdmin.storage
           .from('avatars')
           .upload(storagePath, buffer, { contentType: `image/${matches[1]}`, upsert: true });
@@ -198,7 +200,11 @@ export default async function handler(req, res) {
         }
       }
 
-      return res.json({ success: true, logo_url: updates.logo_url ?? null, cover_url: updates.cover_url ?? null });
+      return res.json({
+        success: true,
+        ...(updates.logo_url !== undefined ? { logo_url: updates.logo_url } : {}),
+        ...(updates.cover_url !== undefined ? { cover_url: updates.cover_url } : {}),
+      });
     }
 
     return res.status(400).json({ error: 'Invalid action' });
