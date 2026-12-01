@@ -154,6 +154,8 @@ export default async function handler(req, res) {
         .update({ status: 'confirmed', resolved_at: new Date().toISOString() })
         .eq('community_id', id).eq('status', 'pending');
 
+      await supabaseAdmin.from('point_transactions').update({ community_id: null }).eq('community_id', id);
+
       const { error } = await supabaseAdmin.from('communities').delete().eq('id', id);
       if (error) return res.status(400).json({ error: error.message });
       return res.json({ ok: true });
@@ -168,8 +170,17 @@ export default async function handler(req, res) {
         .update({ status: 'confirmed', resolved_at: new Date().toISOString() })
         .eq('account_id', id).eq('status', 'pending');
 
-      // Clear non-cascading foreign key references to accounts(id) before deleting
+      // Clear non-cascading foreign key references to accounts(id) (and any communities they created) before deleting
+      const { data: createdComms } = await supabaseAdmin
+        .from('communities')
+        .select('id')
+        .eq('creator_id', id);
+      const createdCommIds = (createdComms || []).map(c => c.id);
+
       await Promise.allSettled([
+        ...(createdCommIds.length
+          ? [supabaseAdmin.from('point_transactions').update({ community_id: null }).in('community_id', createdCommIds)]
+          : []),
         supabaseAdmin.from('user_flags').delete().or(`flagger_id.eq.${id},flagged_user_id.eq.${id}`),
         supabaseAdmin.from('channels').update({ created_by: null }).eq('created_by', id),
         supabaseAdmin.from('circle_requests').update({ reviewed_by: null }).eq('reviewed_by', id),
@@ -187,7 +198,10 @@ export default async function handler(req, res) {
 
       // Delete from accounts (cascades to account_status, account_details, etc.)
       const { error } = await supabaseAdmin.from('accounts').delete().eq('id', id);
-      if (error) return res.status(400).json({ error: error.message });
+      if (error) {
+        console.error('[DELETE USER] accounts.delete error:', error.message);
+        return res.status(400).json({ error: error.message });
+      }
 
       // Delete Supabase Auth user so email/ID can be reused; if FK blocks delete, rename email as fallback
       const { error: authDelErr } = await supabaseAdmin.auth.admin.deleteUser(id);

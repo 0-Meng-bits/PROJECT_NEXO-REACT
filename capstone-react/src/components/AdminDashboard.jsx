@@ -988,6 +988,7 @@ export default function AdminDashboard() {
         fetchData();
       } else {
         const d = await res.json().catch(() => ({}));
+        console.error('[DELETE USER] failed:', d);
         showToast(d.error || d.message || 'Failed to delete user.');
       }
     } catch {
