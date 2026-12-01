@@ -2780,6 +2780,17 @@ export default function UserPortal() {
             </button>
             {showMoreMenu && (
               <div className="more-dropdown">
+                {streakCount > 0 && (
+                  <button
+                    onClick={() => {
+                      showToast(`Day ${streakCount} Streak! Log in daily to earn up to +5 Trust Points per day.`);
+                      setShowMoreMenu(false);
+                    }}
+                    style={{ color: '#f97316', fontWeight: 700, borderBottom: '1px solid rgba(255,255,255,0.08)' }}
+                  >
+                    <i className="fa-solid fa-fire" style={{ color: '#f97316' }}></i> {streakCount}-Day Streak
+                  </button>
+                )}
                 <button onClick={() => { setShowShop(true); setShowMoreMenu(false); }}>
                   <i className="fa-solid fa-store"></i> Profile Shop
                 </button>
