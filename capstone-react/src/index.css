@@ -3962,7 +3962,7 @@ div:hover > .reaction-names-tooltip { opacity: 1; }
 .theme-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.2); }
 .theme-card.active { border-color: var(--cyber-cyan); }
 .theme-card.active::after {
-  content: 'âœ“';
+  content: '\2713';
   position: absolute;
   top: 8px;
   right: 10px;
