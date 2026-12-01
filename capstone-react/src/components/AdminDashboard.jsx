@@ -988,7 +988,7 @@ export default function AdminDashboard() {
         fetchData();
       } else {
         const d = await res.json().catch(() => ({}));
-        showToast(d.message || 'Failed to delete user.');
+        showToast(d.error || d.message || 'Failed to delete user.');
       }
     } catch {
       showToast('Network error. Failed to delete user.');

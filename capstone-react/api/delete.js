@@ -168,6 +168,23 @@ export default async function handler(req, res) {
         .update({ status: 'confirmed', resolved_at: new Date().toISOString() })
         .eq('account_id', id).eq('status', 'pending');
 
+      // Clear non-cascading foreign key references to accounts(id) before deleting
+      await Promise.allSettled([
+        supabaseAdmin.from('user_flags').delete().or(`flagger_id.eq.${id},flagged_user_id.eq.${id}`),
+        supabaseAdmin.from('channels').update({ created_by: null }).eq('created_by', id),
+        supabaseAdmin.from('circle_requests').update({ reviewed_by: null }).eq('reviewed_by', id),
+        supabaseAdmin.from('announcement_events').update({ closed_by: null }).eq('closed_by', id),
+        supabaseAdmin.from('applications').update({ created_by: null }).eq('created_by', id),
+        supabaseAdmin.from('reports').update({ reviewed_by: null }).eq('reviewed_by', id),
+        supabaseAdmin.from('user_warnings').update({ admin_id: null }).eq('admin_id', id),
+        supabaseAdmin.from('user_warnings').update({ reviewed_by: null }).eq('reviewed_by', id),
+        supabaseAdmin.from('warning_appeals').update({ reviewed_by: null }).eq('reviewed_by', id),
+        supabaseAdmin.from('user_flags').update({ reviewed_by: null }).eq('reviewed_by', id),
+        supabaseAdmin.from('point_transactions').update({ from_user_id: null }).eq('from_user_id', id),
+        supabaseAdmin.from('circle_calls').update({ started_by: null }).eq('started_by', id),
+        supabaseAdmin.from('task_items').update({ created_by: null }).eq('created_by', id),
+      ]);
+
       // Delete from accounts (cascades to account_status, account_details, etc.)
       const { error } = await supabaseAdmin.from('accounts').delete().eq('id', id);
       if (error) return res.status(400).json({ error: error.message });
